@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Actas - GISEL UIS</title>
+    <style>
+        :root {
+            --primary-color: #006837; /* Verde UIS */
+            --secondary-color: #004d26; /* Verde oscuro UIS */
+            --light-color: #e8f5e9;
+            --accent-color: #4caf50;
+            --text-color: #333;
+            --light-text: #fff;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .header {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+            min-height: 130px;
+        }
+        
+        .logo-left, .logo-right {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 160px;
+        }
+        
+        .logo-left {
+            align-items: flex-start;
+        }
+        
+        .logo-right {
+            align-items: flex-end;
+        }
+
+        /* Configuración de las imágenes de logo */
+        .logo-img {
+            width: 80px;   /* tamaño reducido para mejor ajuste */
+            height: auto;
+            margin-bottom: 5px;
+            background-color: white;
+            padding: 4px;
+            border-radius: 4px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+        
+        .logo-text {
+            font-size: 12px; /* texto más pequeño */
+            text-align: center;
+            font-weight: 500;
+            color: white;
+            max-width: 150px;
+            line-height: 1.3;
+        }
+        
+        .title-container {
+            text-align: center;
+            flex-grow: 1;
+            padding: 0 15px;
+        }
+        
+        .main-title {
+            font-size: 24px; /* título más pequeño */
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 14px; /* subtítulo más pequeño */
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-format {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        
+        .btn-format:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-action {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-action:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #388e3c;
+        }
+        
+        .editor-container {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .editor {
+            flex: 1;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .editor-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .editor-content {
+            padding: 20px;
+            min-height: 600px;
+        }
+        
+        #documentEditor {
+            width: 100%;
+            min-height: 550px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+        
+        .preview {
+            flex: 1;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .preview-content {
+            padding: 20px;
+            min-height: 600px;
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.8;
+        }
+        
+        .signature-section {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .signature-line {
+            border-top: 1px solid #000;
+            padding-top: 40px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .signature-actions {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .signature-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 3px 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* Estilos para la selección de asistentes */
+        .attendance-section {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .attendance-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .professor-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .professor-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .professor-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .professor-item input {
+            margin-right: 10px;
+        }
+        
+        .select-all {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .select-all input {
+            margin-right: 8px;
+        }
+        
+        /* Modal para firma digital */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .signature-pad {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            background-color: white;
+        }
+        
+        .signature-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .signature-option-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .signature-option-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .upload-signature {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .signature-actions-modal {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .signature-preview {
+            max-width: 100%;
+            max-height: 150px;
+            display: none;
+            margin: 10px auto;
+            border: 1px dashed #ccc;
+        }
+        
+        @media (max-width: 992px) {
+            .header {
+                flex-wrap: wrap;
+                min-height: auto;
+            }
+            
+            .logo-left, .logo-right {
+                min-width: 120px;
+            }
+            
+            .logo-img {
+                width: 70px;
+            }
+            
+            .logo-text {
+                font-size: 11px;
+                max-width: 120px;
+            }
+            
+            .title-container {
+                order: -1;
+                width: 100%;
+                margin-bottom: 15px;
+            }
+            
+            .professor-list {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .editor-container {
+                flex-direction: column;
+            }
+            
+            .header {
+                flex-direction: column;
+                padding: 10px;
+            }
+            
+            .logo-left, .logo-right {
+                align-items: center;
+                margin: 10px 0;
+                min-width: auto;
+            }
+            
+            .title-container {
+                order: -1;
+            }
+            
+            .signature-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .signature-actions {
+                position: static;
+                margin-top: 10px;
+                justify-content: center;
+            }
+            
+            .signature-options {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo-left">
+            <img src="GISEL.png" alt="Logo GISEL" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.innerHTML='GISEL';">
+            <div class="logo-text">Grupo de Investigación en Sistemas de Energía Eléctrica</div>
+        </div>
+        
+        <div class="title-container">
+            <h1 class="main-title">Editor de Actas de Reunión</h1>
+            <p class="subtitle">Universidad Industrial de Santander</p>
+        </div>
+        
+        <div class="logo-right">
+            <img src="UIS.png" alt="Logo UIS" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.innerHTML='UIS';">
+            <div class="logo-text">Universidad Industrial de Santander</div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Sección de selección de asistentes -->
+        <div class="attendance-section">
+            <div class="attendance-header">
+                <h3>Selección de Asistentes</h3>
+            </div>
+            <div class="select-all">
+                <input type="checkbox" id="selectAll">
+                <label for="selectAll">Seleccionar/Deseleccionar todos</label>
+            </div>
+            <div class="professor-list" id="professorList">
+                <!-- Los profesores se cargarán dinámicamente con JavaScript -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div>
+                <button id="btnBold" class="btn btn-format" title="Negrita"><b>B</b></button>
+                <button id="btnItalic" class="btn btn-format" title="Itálica"><i>I</i></button>
+                <button id="btnUnderline" class="btn btn-format" title="Subrayado"><u>U</u></button>
+            </div>
+            <div>
+                <button id="btnSave" class="btn btn-success">Guardar Acta</button>
+                <button id="btnLoad" class="btn btn-action">Cargar Acta</button>
+                <button id="btnPrint" class="btn btn-action">Imprimir</button>
+                <button id="btnSign" class="btn btn-action">Firmar Acta</button>
+            </div>
+        </div>
+        
+        <div class="editor-container">
+            <div class="editor">
+                <div class="editor-header">
+                    <h3>Editor de Acta</h3>
+                </div>
+                <div class="editor-content">
+                    <div id="documentEditor" contenteditable="true">
+                        <h2 style="text-align: center;">Acta # 13</h2>
+                        <p style="text-align: center;"><strong>Mayo 26 de 2025</strong></p>
+                        <p style="text-align: center;"><strong>Edificio de Ing. Eléctrica salón 406</strong></p>
+                        <p style="text-align: center;"><strong>Grupo de Investigación en Sistemas de Energía Eléctrica (GISEL)</strong></p>
+                        
+                        <p><strong>Profesores de carrera UIS miembros del grupo</strong> (13 profesores están disponibles para asistir a la reunión y 3 se encuentran comisión de estudios o administrativa): Edison Fabián Adarme López, Ernesto Aguilera Bermúdez, Jairo Blanco Solano (en comisión de estudios), Mónica Andrea Botero Londoño, Guillermo Andrés Díaz Flórez, César Antonio Duarte Gualdrón, Gerardo Latorre Bayona (en comisión administrativa), María Alejandra Mantilla Villalobos, Gabriel Ordóñez Plata, César Augusto Orozco Henao, Germán Alfonso Osma Pinto, Johann Farith Petit Suárez (en comisión administrativa), Oscar Arnulfo Quiroga Quiroga, Juan Manuel Rey López, Iván David Serna Suárez, Edison Andrés Soto Ríos.</p>
+                        
+                        <p><strong>Asistentes (<span id="attendantCount">0</span>):</strong> <span id="attendantsList"></span></p>
+                        
+                        <p><strong>Agenda de la reunión:</strong></p>
+                        <ol>
+                            <li>Lectura del acta anterior.</li>
+                            <li>Tema 1.</li>
+                            <li>Xx .</li>
+                            <li>Varios.</li>
+                        </ol>
+                        
+                        <p><strong>Desarrollo de la reunión</strong></p>
+                        <ol>
+                            <li>Se dio lectura al acta anterior y se aprobó.</li>
+                            <li>Tema 1<br>Los profesores xxxxx</li>
+                            <li>Tema 2.</li>
+                            <li>Varios. XXx.</li>
+                        </ol>
+                        
+                        <p>Agotado el orden del día se dio por terminada la reunión.</p>
+                        
+                        <p>En constancia firman:</p>
+                        
+                        <div class="signature-section" id="signatureSection">
+                            <!-- Las firmas se cargarán dinámicamente con JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preview">
+                <div class="editor-header">
+                    <h3>Vista Previa</h3>
+                </div>
+                <div class="preview-content" id="documentPreview">
+                    <!-- La vista previa se actualizará con JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para firma digital -->
+    <div class="modal" id="signatureModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Firmar Acta</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <p>Seleccione su nombre y elija cómo desea firmar:</p>
+            <select id="signerSelect" class="btn-format" style="width: 100%; padding: 8px; margin-bottom: 15px;">
+                <option value="">Seleccione su nombre</option>
+                <!-- Opciones se llenarán con JavaScript -->
+            </select>
+            
+            <div class="signature-options">
+                <button class="signature-option-btn active" id="drawOption">Dibujar Firma</button>
+                <button class="signature-option-btn" id="uploadOption">Subir Imagen</button>
+            </div>
+            
+            <div id="drawSignature">
+                <canvas id="signaturePad" class="signature-pad" width="460" height="200"></canvas>
+            </div>
+            
+            <div id="uploadSignature" class="upload-signature">
+                <input type="file" id="signatureUpload" accept="image/*" style="margin-bottom: 10px;">
+                <img id="signaturePreview" class="signature-preview" alt="Vista previa de la firma">
+            </div>
+            
+            <div class="signature-actions-modal">
+                <button id="clearSignature" class="btn btn-format">Limpiar</button>
+                <button id="saveSignature" class="btn btn-success">Guardar Firma</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Grupo de Investigación en Sistemas de Energía Eléctrica (GISEL) - Universidad Industrial de Santander</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const editor = document.getElementById('documentEditor');
+            const preview = document.getElementById('documentPreview');
+            const btnBold = document.getElementById('btnBold');
+            const btnItalic = document.getElementById('btnItalic');
+            const btnUnderline = document.getElementById('btnUnderline');
+            const btnSave = document.getElementById('btnSave');
+            const btnLoad = document.getElementById('btnLoad');
+            const btnPrint = document.getElementById('btnPrint');
+            const btnSign = document.getElementById('btnSign');
+            const professorList = document.getElementById('professorList');
+            const selectAll = document.getElementById('selectAll');
+            const attendantsList = document.getElementById('attendantsList');
+            const attendantCount = document.getElementById('attendantCount');
+            const signatureSection = document.getElementById('signatureSection');
+            
+            // Elementos para la firma digital
+            const signatureModal = document.getElementById('signatureModal');
+            const closeModal = document.querySelector('.close-modal');
+            const signerSelect = document.getElementById('signerSelect');
+            const signatureCanvas = document.getElementById('signaturePad');
+            const clearSignature = document.getElementById('clearSignature');
+            const saveSignature = document.getElementById('saveSignature');
+            const drawOption = document.getElementById('drawOption');
+            const uploadOption = document.getElementById('uploadOption');
+            const drawSignature = document.getElementById('drawSignature');
+            const uploadSignature = document.getElementById('uploadSignature');
+            const signatureUpload = document.getElementById('signatureUpload');
+            const signaturePreview = document.getElementById('signaturePreview');
+            
+            // Contexto para el canvas de firma
+            const signatureCtx = signatureCanvas.getContext('2d');
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+            let currentSignatureMethod = 'draw'; // 'draw' or 'upload'
+            
+            // Lista de profesores
+            const professors = [
+                "Edinson Fabián Adarme López",
+                "Ernesto Aguilera Bermúdez",
+                "Jairo Blanco Solano (en comisión de estudios)",
+                "Mónica Andrea Botero Londoño",
+                "Guillermo Andrés Díaz Flórez",
+                "César Antonio Duarte Gualdrón",
+                "Gerardo Latorre Bayona (en comisión administrativa)",
+                "María Alejandra Mantilla Villalobos",
+                "Gabriel Ordóñez Plata",
+                "César Augusto Orozco Henao",
+                "Germán Alfonso Osma Pinto",
+                "Johann Farith Petit Suárez (en comisión administrativa)",
+                "Oscar Arnulfo Quiroga Quiroga",
+                "Juan Manuel Rey López",
+                "Iván David Serna Suárez",
+                "Edison Andrés Soto Ríos"
+            ];
+            
+            // Inicializar el canvas de firma
+            function initSignaturePad() {
+                signatureCtx.lineWidth = 2;
+                signatureCtx.lineCap = 'round';
+                signatureCtx.lineJoin = 'round';
+                signatureCtx.strokeStyle = '#000';
+                
+                // Event listeners para dibujar
+                signatureCanvas.addEventListener('mousedown', startDrawing);
+                signatureCanvas.addEventListener('mousemove', draw);
+                signatureCanvas.addEventListener('mouseup', stopDrawing);
+                signatureCanvas.addEventListener('mouseout', stopDrawing);
+                
+                // Event listeners para dispositivos táctiles
+                signatureCanvas.addEventListener('touchstart', handleTouchStart);
+                signatureCanvas.addEventListener('touchmove', handleTouchMove);
+                signatureCanvas.addEventListener('touchend', handleTouchEnd);
+            }
+            
+            function startDrawing(e) {
+                isDrawing = true;
+                [lastX, lastY] = [e.offsetX, e.offsetY];
+            }
+            
+            function draw(e) {
+                if (!isDrawing) return;
+                signatureCtx.beginPath();
+                signatureCtx.moveTo(lastX, lastY);
+                signatureCtx.lineTo(e.offsetX, e.offsetY);
+                signatureCtx.stroke();
+                [lastX, lastY] = [e.offsetX, e.offsetY];
+            }
+            
+            function stopDrawing() {
+                isDrawing = false;
+            }
+            
+            function handleTouchStart(e) {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = signatureCanvas.getBoundingClientRect();
+                const mouseEvent = new MouseEvent('mousedown', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                signatureCanvas.dispatchEvent(mouseEvent);
+            }
+            
+            function handleTouchMove(e) {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousemove', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                signatureCanvas.dispatchEvent(mouseEvent);
+            }
+            
+            function handleTouchEnd(e) {
+                e.preventDefault();
+                const mouseEvent = new MouseEvent('mouseup');
+                signatureCanvas.dispatchEvent(mouseEvent);
+            }
+            
+            // Cambiar entre métodos de firma
+            function setSignatureMethod(method) {
+                currentSignatureMethod = method;
+                
+                if (method === 'draw') {
+                    drawOption.classList.add('active');
+                    uploadOption.classList.remove('active');
+                    drawSignature.style.display = 'block';
+                    uploadSignature.style.display = 'none';
+                } else {
+                    drawOption.classList.remove('active');
+                    uploadOption.classList.add('active');
+                    drawSignature.style.display = 'none';
+                    uploadSignature.style.display = 'flex';
+                }
+            }
+            
+            // Cargar la lista de profesores
+            function loadProfessors() {
+                professorList.innerHTML = '';
+                signerSelect.innerHTML = '<option value="">Seleccione su nombre</option>';
+                
+                professors.forEach(professor => {
+                    // Para la lista de selección
+                    const option = document.createElement('option');
+                    option.value = professor;
+                    option.textContent = professor;
+                    signerSelect.appendChild(option);
+                    
+                    // Para la lista de checkboxes
+                    const professorItem = document.createElement('div');
+                    professorItem.className = 'professor-item';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `prof-${professors.indexOf(professor)}`;
+                    checkbox.value = professor;
+                    checkbox.addEventListener('change', updateAttendants);
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `prof-${professors.indexOf(professor)}`;
+                    label.textContent = professor;
+                    
+                    professorItem.appendChild(checkbox);
+                    professorItem.appendChild(label);
+                    professorList.appendChild(professorItem);
+                });
+            }
+            
+            // Actualizar la lista de asistentes
+            function updateAttendants() {
+                const selectedProfessors = Array.from(document.querySelectorAll('.professor-item input:checked'))
+                    .map(checkbox => checkbox.value);
+                
+                attendantsList.innerHTML = selectedProfessors.join(', ');
+                attendantCount.textContent = selectedProfessors.length;
+                
+                // Actualizar la sección de firmas
+                updateSignatures(selectedProfessors);
+                
+                // Actualizar la vista previa
+                updatePreview();
+            }
+            
+            // Actualizar la sección de firmas
+            function updateSignatures(selectedProfessors) {
+                signatureSection.innerHTML = '';
+                
+                selectedProfessors.forEach(professor => {
+                    const signatureLine = document.createElement('div');
+                    signatureLine.className = 'signature-line';
+                    signatureLine.innerHTML = `
+                        ${professor}.
+                        <div class="signature-actions">
+                            <button class="signature-btn sign-btn" data-professor="${professor}">Firmar</button>
+                        </div>
+                    `;
+                    signatureSection.appendChild(signatureLine);
+                });
+                
+                // Agregar event listeners a los botones de firma
+                document.querySelectorAll('.sign-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const professor = this.getAttribute('data-professor');
+                        openSignatureModal(professor);
+                    });
+                });
+            }
+            
+            // Abrir modal de firma
+            function openSignatureModal(professor = '') {
+                signatureModal.style.display = 'flex';
+                if (professor) {
+                    signerSelect.value = professor;
+                }
+                // Resetear a método de dibujo por defecto
+                setSignatureMethod('draw');
+                signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+                signaturePreview.style.display = 'none';
+            }
+            
+            // Cerrar modal de firma
+            function closeSignatureModal() {
+                signatureModal.style.display = 'none';
+                signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+                signaturePreview.style.display = 'none';
+                signatureUpload.value = '';
+            }
+            
+            // Guardar firma
+            function saveSignatureToDocument() {
+                const selectedProfessor = signerSelect.value;
+                if (!selectedProfessor) {
+                    alert('Por favor seleccione su nombre');
+                    return;
+                }
+                
+                let signatureDataURL;
+                
+                if (currentSignatureMethod === 'draw') {
+                    // Convertir la firma dibujada a imagen
+                    signatureDataURL = signatureCanvas.toDataURL('image/png');
+                } else {
+                    // Usar la imagen cargada
+                    if (!signatureUpload.files[0]) {
+                        alert('Por favor seleccione una imagen de firma');
+                        return;
+                    }
+                    signatureDataURL = signaturePreview.src;
+                }
+                
+                // Buscar la línea de firma correspondiente y agregar la imagen
+                const signatureLines = document.querySelectorAll('.signature-line');
+                signatureLines.forEach(line => {
+                    if (line.textContent.includes(selectedProfessor)) {
+                        line.innerHTML = `
+                            <div style="margin-bottom: 10px;">${selectedProfessor}</div>
+                            <img src="${signatureDataURL}" alt="Firma de ${selectedProfessor}" style="max-height: 60px; border-bottom: 1px solid #000; padding-bottom: 10px;">
+                            <div class="signature-actions">
+                                <button class="signature-btn remove-sign-btn" data-professor="${selectedProfessor}">Eliminar Firma</button>
+                            </div>
+                        `;
+                        
+                        // Agregar event listener al botón de eliminar firma
+                        const removeBtn = line.querySelector('.remove-sign-btn');
+                        removeBtn.addEventListener('click', function() {
+                            const professor = this.getAttribute('data-professor');
+                            removeSignature(professor);
+                        });
+                    }
+                });
+                
+                closeSignatureModal();
+                updatePreview();
+            }
+            
+            // Eliminar firma
+            function removeSignature(professor) {
+                const signatureLines = document.querySelectorAll('.signature-line');
+                signatureLines.forEach(line => {
+                    if (line.textContent.includes(professor)) {
+                        line.innerHTML = `
+                            ${professor}.
+                            <div class="signature-actions">
+                                <button class="signature-btn sign-btn" data-professor="${professor}">Firmar</button>
+                            </div>
+                        `;
+                        
+                        // Agregar event listener al botón de firma
+                        const signBtn = line.querySelector('.sign-btn');
+                        signBtn.addEventListener('click', function() {
+                            const prof = this.getAttribute('data-professor');
+                            openSignatureModal(prof);
+                        });
+                    }
+                });
+                
+                updatePreview();
+            }
+            
+            // Seleccionar/deseleccionar todos
+            selectAll.addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('.professor-item input');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = selectAll.checked;
+                });
+                updateAttendants();
+            });
+            
+            // Función para actualizar la vista previa
+            function updatePreview() {
+                preview.innerHTML = editor.innerHTML;
+            }
+            
+            // Inicializar la aplicación
+            loadProfessors();
+            initSignaturePad();
+            updatePreview();
+            
+            // Event listeners para el modal de firma
+            btnSign.addEventListener('click', function() {
+                openSignatureModal();
+            });
+            
+            closeModal.addEventListener('click', closeSignatureModal);
+            
+            drawOption.addEventListener('click', function() {
+                setSignatureMethod('draw');
+            });
+            
+            uploadOption.addEventListener('click', function() {
+                setSignatureMethod('upload');
+            });
+            
+            clearSignature.addEventListener('click', function() {
+                if (currentSignatureMethod === 'draw') {
+                    signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+                } else {
+                    signatureUpload.value = '';
+                    signaturePreview.style.display = 'none';
+                }
+            });
+            
+            signatureUpload.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        signaturePreview.src = event.target.result;
+                        signaturePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            saveSignature.addEventListener('click', saveSignatureToDocument);
+            
+            // Cerrar modal al hacer clic fuera del contenido
+            window.addEventListener('click', function(e) {
+                if (e.target === signatureModal) {
+                    closeSignatureModal();
+                }
+            });
+            
+            // Actualizar la vista previa cuando el editor cambie
+            editor.addEventListener('input', updatePreview);
+            
+            // Funciones de formato de texto
+            btnBold.addEventListener('click', function() {
+                document.execCommand('bold', false, null);
+                editor.focus();
+            });
+            
+            btnItalic.addEventListener('click', function() {
+                document.execCommand('italic', false, null);
+                editor.focus();
+            });
+            
+            btnUnderline.addEventListener('click', function() {
+                document.execCommand('underline', false, null);
+                editor.focus();
+            });
+            
+            // Guardar el acta en localStorage
+            btnSave.addEventListener('click', function() {
+                const selectedProfessors = Array.from(document.querySelectorAll('.professor-item input:checked'))
+                    .map(checkbox => checkbox.value);
+                
+                const actaData = {
+                    content: editor.innerHTML,
+                    attendants: selectedProfessors
+                };
+                
+                localStorage.setItem('gisel_acta', JSON.stringify(actaData));
+                alert('Acta guardada correctamente.');
+            });
+            
+            // Cargar el acta desde localStorage
+            btnLoad.addEventListener('click', function() {
+                const savedActa = localStorage.getItem('gisel_acta');
+                if (savedActa) {
+                    const actaData = JSON.parse(savedActa);
+                    editor.innerHTML = actaData.content;
+                    
+                    // Marcar los profesores seleccionados
+                    const checkboxes = document.querySelectorAll('.professor-item input');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = actaData.attendants.includes(checkbox.value);
+                    });
+                    
+                    updateAttendants();
+                    updatePreview();
+                    alert('Acta cargada correctamente.');
+                } else {
+                    alert('No hay actas guardadas.');
+                }
+            });
+            
+            // Imprimir el acta
+            btnPrint.addEventListener('click', function() {
+                const printContent = editor.innerHTML;
+                const originalContent = document.body.innerHTML;
+                
+                document.body.innerHTML = `
+                    <div style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: 'Times New Roman', serif;">
+                        ${printContent}
+                    </div>
+                `;
+                
+                window.print();
+                document.body.innerHTML = originalContent;
+                location.reload();
+            });
+            
+            // Permitir atajos de teclado para formato
+            editor.addEventListener('keydown', function(e) {
+                // Ctrl+B para negrita
+                if (e.ctrlKey && e.key === 'b') {
+                    e.preventDefault();
+                    document.execCommand('bold', false, null);
+                }
+                // Ctrl+I para cursiva
+                if (e.ctrlKey && e.key === 'i') {
+                    e.preventDefault();
+                    document.execCommand('italic', false, null);
+                }
+                // Ctrl+U para subrayado
+                if (e.ctrlKey && e.key === 'u') {
+                    e.preventDefault();
+                    document.execCommand('underline', false, null);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
